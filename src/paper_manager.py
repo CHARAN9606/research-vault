@@ -86,3 +86,28 @@ def get_notes(paper_id):
     connection.close()
 
     return notes
+
+def search_papers(keyword):
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    search_term = f"%{keyword}%"
+
+    cursor.execute(
+        """
+        SELECT id, title, author, topic, status, uploaded_at
+        FROM papers
+        WHERE title LIKE ?
+           OR author LIKE ?
+           OR topic LIKE ?
+        ORDER BY uploaded_at DESC
+        """,
+        (search_term, search_term, search_term)
+    )
+
+    results = cursor.fetchall()
+
+    connection.close()
+
+    return results
