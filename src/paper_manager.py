@@ -48,3 +48,41 @@ def update_paper_status(paper_id, status):
 
     connection.commit()
     connection.close()
+
+def add_note(paper_id, content):
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO notes (paper_id, content)
+        VALUES (?, ?)
+        """,
+        (paper_id, content)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def get_notes(paper_id):
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT id, content, created_at
+        FROM notes
+        WHERE paper_id = ?
+        ORDER BY created_at DESC
+        """,
+        (paper_id,)
+    )
+
+    notes = cursor.fetchall()
+
+    connection.close()
+
+    return notes
