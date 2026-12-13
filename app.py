@@ -2,7 +2,7 @@ import streamlit as st
 
 from src.database import initialize_database
 from src.pdf_handler import save_pdf, extract_pdf_text
-from src.paper_manager import add_paper
+from src.paper_manager import add_paper, get_dashboard_stats
 
 # Initialize database
 initialize_database()
@@ -22,6 +22,27 @@ st.write(
     "A centralized workspace to organize research papers, "
     "manage notes, explore topics, and track reading progress."
 )
+
+st.divider()
+
+# Dashboard statistics
+st.header("Research Dashboard")
+
+stats = get_dashboard_stats()
+
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    st.metric("Total Papers", stats["total_papers"])
+
+with col2:
+    st.metric("Research Topics", stats["total_topics"])
+
+with col3:
+    st.metric("Currently Reading", stats["reading_papers"])
+
+with col4:
+    st.metric("Completed Papers", stats["completed_papers"])
 
 st.divider()
 

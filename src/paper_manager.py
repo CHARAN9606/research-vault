@@ -111,3 +111,52 @@ def search_papers(keyword):
     connection.close()
 
     return results
+
+def get_dashboard_stats():
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT COUNT(*) FROM papers")
+    total_papers = cursor.fetchone()[0]
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM papers WHERE status = 'Completed'"
+    )
+    completed_papers = cursor.fetchone()[0]
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM papers WHERE status = 'Reading'"
+    )
+    reading_papers = cursor.fetchone()[0]
+
+    cursor.execute(
+        "SELECT COUNT(DISTINCT topic) FROM papers "
+        "WHERE topic IS NOT NULL AND TRIM(topic) != ''"
+    )
+    total_topics = cursor.fetchone()[0]
+
+    connection.close()
+
+    return {
+        "total_papers": total_papers,
+        "completed_papers": completed_papers,
+        "reading_papers": reading_papers,
+        "total_topics": total_topics
+    }
+
+def get_paper_file_path(paper_id):
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT file_path FROM papers WHERE id = ?",
+        (paper_id,)
+    )
+
+    result = cursor.fetchone()
+
+    connection.close()
+
+    return result[0] if result else None
