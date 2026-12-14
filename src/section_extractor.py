@@ -3,7 +3,6 @@ import re
 
 ABSTRACT_KEYWORDS = [
     "abstract",
-    "summary",
     "executive summary"
 ]
 
@@ -11,32 +10,82 @@ CONCLUSION_KEYWORDS = [
     "conclusion",
     "conclusions",
     "concluding remarks",
-    "final remarks",
+    "concluding discussion",
     "summary and conclusion",
     "discussion and conclusion",
+    "final remarks",
     "closing remarks"
 ]
 
-STOP_KEYWORDS = [
+ABSTRACT_STOP_KEYWORDS = [
     "keywords",
     "index terms",
     "introduction",
+    "author contributions",
+    "acknowledgements",
+    "acknowledgments",
+    "references"
+]
+
+CONCLUSION_STOP_KEYWORDS = [
     "references",
     "bibliography",
     "acknowledgements",
     "acknowledgments",
-    "appendix"
+    "appendix",
+    "author contributions"
+]
+
+METADATA_MARKERS = [
+    "equal contribution",
+    "work performed while",
+    "31st conference",
+    "arxiv:",
+    "https://github.com/",
+    "github.com/",
+    "code we used to train",
+    "©"
 ]
 
 
+def normalize_heading(line):
+    line = line.strip().lower()
+
+    line = re.sub(
+        r"^\s*\d+(?:\.\d+)*\.?\s*",
+        "",
+        line
+    )
+
+    line = re.sub(r"[:\s]+$", "", line)
+
+    return line.strip()
+
+
+def clean_section_text(lines):
+    cleaned_lines = []
+
+    for line in lines:
+
+        lower_line = line.lower()
+
+        if any(marker in lower_line for marker in METADATA_MARKERS):
+            break
+
+        cleaned_lines.append(line)
+
+    return "\n".join(cleaned_lines).strip()
+
+
 def find_section(text, keywords, stop_keywords):
+
     lines = text.splitlines()
 
     start_index = None
 
     for i, line in enumerate(lines):
-        heading = re.sub(r'^\s*\d+(?:\.\d+)*\.?\s*', '', line)
-        heading = re.sub(r'[:\s]+$', '', heading).strip().lower()
+
+        heading = normalize_heading(line)
 
         if heading in keywords:
             start_index = i + 1
@@ -48,15 +97,15 @@ def find_section(text, keywords, stop_keywords):
     section_lines = []
 
     for line in lines[start_index:]:
-        heading = re.sub(r'^\s*\d+(?:\.\d+)*\.?\s*', '', line)
-        heading = re.sub(r'[:\s]+$', '', heading).strip().lower()
+
+        heading = normalize_heading(line)
 
         if heading in stop_keywords:
             break
 
         section_lines.append(line)
 
-    return "\n".join(section_lines).strip()
+    return clean_section_text(section_lines)
 
 
 def extract_sections(text):
@@ -64,14 +113,13 @@ def extract_sections(text):
     abstract = find_section(
         text,
         ABSTRACT_KEYWORDS,
-        STOP_KEYWORDS
+        ABSTRACT_STOP_KEYWORDS
     )
 
     conclusion = find_section(
         text,
         CONCLUSION_KEYWORDS,
-        ["references", "bibliography", "acknowledgements",
-         "acknowledgments", "appendix"]
+        CONCLUSION_STOP_KEYWORDS
     )
 
     return {

@@ -1,16 +1,32 @@
 import requests
+import time
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "gemma3:latest"
 
+MAX_SECTION_LENGTH = 3000
+
 
 def generate_simple_summary(abstract, conclusion):
 
-    prompt = f"""
-You are an academic research assistant helping university students
-understand research papers.
+    # Limit input length to reduce processing time
+    abstract = abstract[:MAX_SECTION_LENGTH] if abstract else ""
+    conclusion = conclusion[:MAX_SECTION_LENGTH] if conclusion else ""
 
-Use the following extracted sections to create a summary in simple English.
+    prompt = f"""
+You are an accurate academic research assistant.
+
+Your task is to explain a research paper in simple English.
+
+IMPORTANT SOURCE RULES:
+- Use ONLY the information in the provided Abstract and Conclusion.
+- Do not use outside knowledge.
+- Do not invent facts, numbers, experiments, datasets, methods or results.
+- Do not assume information that is not explicitly stated.
+- If information is unavailable, write:
+  "Not specified in the provided sections."
+- Do not fill missing information using guesses.
+- Every factual statement must be supported by the provided text.
 
 ABSTRACT:
 {abstract if abstract else "Not available"}
@@ -18,7 +34,7 @@ ABSTRACT:
 CONCLUSION:
 {conclusion if conclusion else "Not available"}
 
-Create exactly five sections:
+Create exactly these five sections:
 
 1. Research Problem
 2. Objective
@@ -26,16 +42,19 @@ Create exactly five sections:
 4. Key Findings
 5. Conclusion
 
-Instructions:
-- Use simple English.
-- Write 2-3 sentences per section.
+Writing instructions:
+- Use simple English suitable for university students.
+- Write 1-2 concise sentences per section.
+- Do not repeat information across sections.
+- Do not include an introduction, greeting, or extra commentary.
+- Use only the five requested section headings.
+- Return plain text without Markdown formatting.
 - Avoid repeating information.
-- Do not invent facts.
-- Use only the information provided.
-- If information is missing, write "Not specified in the provided sections."
-- Do not assume details about experiments, datasets or results.
+- Preserve important technical terms and explain them simply.
+- Do not include information about the paper that is not supported by the sources.
+- Keep the summary concise.
 
-Return all five sections.
+Return only the five sections.
 """
 
     payload = {
@@ -43,16 +62,47 @@ Return all five sections.
         "prompt": prompt,
         "stream": False,
         "options": {
-            "temperature": 0.2
+            "temperature": 0.1,
+            "num_predict": 400,
+            "num_ctx": 4096
         }
     }
 
-    response = requests.post(
-        OLLAMA_URL,
-        json=payload,
-        timeout=300
-    )
+    try:
+        start_time = time.time()
 
-    response.raise_for_status()
+        response = requests.post(
+            OLLAMA_URL,
+            json=payload,
+            timeout=300
+        )
 
-    return response.json()["response"].strip()
+        response.raise_for_status()
+
+        result = response.json()
+
+        end_time = time.time()
+
+        generation_time = end_time - start_time
+
+        print(
+            f"Summary generation time: "
+            f"{generation_time:.2f} seconds"
+        )
+
+        return result["response"].strip()
+
+    except requests.exceptions.ConnectionError:
+        raise Exception(
+            "Could not connect to Ollama. "
+            "Please make sure Ollama is running."
+        )
+
+    except requests.exceptions.Timeout:
+        raise Exception(
+            "Summary generation timed out. "
+            "Please try again."
+        )
+
+    except requests.exceptions.RequestException as error:
+        raise Exception(f"Ollama request failed: {error}")
