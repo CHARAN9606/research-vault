@@ -23,16 +23,18 @@ IMPORTANT SOURCE RULES:
 - Do not use outside knowledge.
 - Do not invent facts, numbers, experiments, datasets, methods or results.
 - Do not assume information that is not explicitly stated.
-- If information is unavailable, write:
+- If a section cannot be supported by the provided text,
+  write exactly:
   "Not specified in the provided sections."
+- Never write "Not available" as a substitute.
 - Do not fill missing information using guesses.
 - Every factual statement must be supported by the provided text.
 
 ABSTRACT:
-{abstract if abstract else "Not available"}
+{abstract if abstract else "Not specified in the provided sections."}
 
 CONCLUSION:
-{conclusion if conclusion else "Not available"}
+{conclusion if conclusion else "Not specified in the provided sections."}
 
 Create exactly these five sections:
 

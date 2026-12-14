@@ -1,26 +1,36 @@
-# Python
-__pycache__/
-*.pyc
-
 # Virtual environment
 venv/
 .venv/
 
-# Environment variables
-.env
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
+# Database files
+database/*.db
+database/*.sqlite
+database/*.sqlite3
 
 # Uploaded research papers
 uploads/*
 !uploads/.gitkeep
 
-# System files
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Testing and cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDE settings
 .vscode/
+.idea/
