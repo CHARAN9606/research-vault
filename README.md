@@ -195,5 +195,14 @@ For the complete AI-powered experience, running ResearchVault locally is recomme
 ResearchVault aims to make academic research more organized, accessible, and understandable by bringing research papers, notes, topics, and AI-powered insights together in one workspace.
 
 ---
+## 🔮 Future Enhancements
+
+- Visual connections between related research papers.
+- Improved PDF section extraction.
+- Advanced semantic search.
+- Research paper recommendation system.
+- Exportable research notes and summaries.
+- **Cloud-Based AI Integration:** Enable AI-powered summarization on the deployed application using hosted language models, without requiring users to install Ollama locally.
+- **Cloud Storage Integration:** Implement persistent cloud database and file storage for accessing research materials across devices.
 
 **ResearchVault — Your research, organized. Your knowledge, connected.**
